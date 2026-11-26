@@ -1,4 +1,4 @@
-# xfg-frame-archetype - DDD 脚手架
+# frame-archetype - DDD 脚手架
 
 ## Java 环境
 
