@@ -6,8 +6,11 @@ import com.AI.domain.agent.model.valobj.AiAgentConfigTableVO;
 import com.AI.domain.agent.model.valobj.AiAgentRegisterVO;
 import com.AI.domain.agent.service.armory.AbstractArmorySupport;
 import com.AI.domain.agent.service.armory.factory.DefaultArmoryFactory;
+import com.AI.domain.agent.service.armory.matter.patch.MySpringAI;
+import com.AI.domain.agent.service.chat.ChatProgressObserver;
 import com.google.adk.agents.LlmAgent;
 import com.google.adk.models.springai.SpringAI;
+import io.reactivex.rxjava3.core.Maybe;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.model.ChatModel;
@@ -40,9 +43,17 @@ public class AgentNode extends AbstractArmorySupport {
             LlmAgent agent = LlmAgent.builder()
                     .name(agentConfig.getName())
                     .description(agentConfig.getDescription())
-                    .model(new SpringAI(chatModel))
+                    .model(new MySpringAI(chatModel))
                     .instruction(agentConfig.getInstruction())
                     .outputKey(agentConfig.getOutputKey())
+                    .beforeAgentCallback(context -> {
+                        ChatProgressObserver.report(context, true);
+                        return Maybe.empty();
+                    })
+                    .afterAgentCallback(context -> {
+                        ChatProgressObserver.report(context, false);
+                        return Maybe.empty();
+                    })
                     .build();
 
             dynamicContext.getAgentGroup().put(agentConfig.getName(), agent);

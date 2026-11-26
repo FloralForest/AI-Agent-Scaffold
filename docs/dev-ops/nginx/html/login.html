@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 | AI 智能体工作台</title>
+  <link rel="stylesheet" href="css/workbench.css">
+  <script src="vendor/lucide/lucide.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/login.js" defer></script>
+</head>
+<body class="login-page">
+  <main class="login-layout">
+    <section class="login-brand">
+      <a class="brand" href="login.html"><span class="brand-mark"><i data-lucide="sparkles"></i></span><span>AI 智能体工作台</span></a>
+      <div class="login-visual"><img src="images/workbench-preview.png" alt="本地工作台真实对话预览" width="1440" height="960"></div>
+      <div class="login-brand-bottom"><span class="tag">LOCAL WORKSPACE</span><p>让每一次提问，都有上下文。</p></div>
+    </section>
+    <section class="login-main">
+      <form id="loginForm" class="login-form" novalidate>
+        <span class="eyebrow">欢迎回来</span>
+        <h1>登录工作台</h1>
+        <p class="muted login-subtitle">本地演示账号：admin / admin</p>
+        <div class="field"><label for="username">账号</label><input id="username" name="username" type="text" autocomplete="username" placeholder="请输入账号" required maxlength="80" aria-describedby="loginError"></div>
+        <div class="field"><label for="password">密码</label><div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required aria-describedby="loginError"><button id="togglePassword" class="icon-button" type="button" aria-label="显示密码" title="显示密码"><i data-lucide="eye"></i></button></div></div>
+        <p id="loginError" class="form-error" role="alert" aria-live="polite"></p>
+        <button id="loginButton" class="button primary full" type="submit"><i data-lucide="log-in"></i><span>登录</span></button>
+        <button id="fillDemo" class="button subtle full" type="button"><i data-lucide="user-round"></i><span>填入演示账号</span></button>
+        <p class="demo-notice"><i data-lucide="shield-alert"></i><span>仅限本地演示，不是真实账号鉴权。</span></p>
+      </form>
+      <footer class="login-footer">AI Agent Scaffold</footer>
+    </section>
+  </main>
+</body>
+</html>

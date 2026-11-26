@@ -36,6 +36,12 @@
             <groupId>com.AI</groupId>
             <artifactId>AI-Agent-Scaffold-domain</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.AI</groupId>
+            <artifactId>AI-Agent-Scaffold-api</artifactId>
+            <version>1.0.0.2</version>
+            <scope>compile</scope>
+        </dependency>
     </dependencies>
 
     <build>

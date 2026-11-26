@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>对话 | AI 智能体工作台</title>
+  <link rel="stylesheet" href="css/workbench.css">
+  <script src="vendor/lucide/lucide.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/chat.js" defer></script>
+</head>
+<body class="chat-page">
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark"><i data-lucide="sparkles"></i></span><span>AI 智能体工作台</span></a>
+    <span class="local-badge">本地工作区</span>
+    <div class="user-menu"><span class="user-avatar"><i data-lucide="user-round"></i></span><span id="userName">--</span><button id="logoutButton" class="icon-button" type="button" aria-label="退出登录" title="退出登录"><i data-lucide="log-out"></i></button></div>
+  </header>
+  <main class="workbench">
+    <aside class="sidebar">
+      <div class="sidebar-heading"><span class="eyebrow">智能体</span><button id="reloadAgents" class="icon-button" type="button" aria-label="刷新智能体列表" title="刷新智能体列表"><i data-lucide="refresh-cw"></i></button></div>
+      <label class="sr-only" for="agentSelect">选择智能体</label>
+      <select id="agentSelect" aria-describedby="agentDescription"><option value="">加载中…</option></select>
+      <p id="agentDescription" class="agent-description">正在连接本地服务</p>
+      <button id="newChatButton" class="button new-chat" type="button" disabled><i data-lucide="square-pen"></i><span>新建对话</span></button>
+      <div class="sidebar-note"><i data-lucide="messages-square"></i><span id="conversationLabel">尚未开始对话</span></div>
+      <div class="sidebar-footer"><span id="serviceState" class="service-state" role="status"><span class="status-dot"></span><span>连接中</span></span><span class="muted">仅限本地演示</span></div>
+    </aside>
+    <section class="conversation" aria-label="智能体对话">
+      <header class="conversation-header"><div><h1 id="agentTitle">正在加载智能体</h1><span id="conversationState" class="muted" role="status">连接服务后即可开始</span></div><span class="conversation-mark"><i data-lucide="messages-square"></i></span></header>
+      <div id="messageList" class="message-list" role="log" aria-label="对话记录" aria-live="polite">
+        <div id="emptyState" class="empty-state"><span class="empty-icon"><i data-lucide="sparkles"></i></span><h2>今天想聊些什么？</h2><p>选择一个智能体，开始你的第一条消息。</p></div>
+      </div>
+      <div class="composer-area">
+        <p id="pageError" class="form-error page-error" role="alert"></p>
+        <form id="chatForm" class="composer">
+          <label class="sr-only" for="messageInput">发送给智能体的消息</label>
+          <textarea id="messageInput" rows="2" maxlength="12000" placeholder="输入你的问题…" disabled></textarea>
+          <div class="composer-actions"><span id="requestState" class="muted" role="status">等待连接</span><button id="sendButton" class="button primary" type="submit" disabled><i data-lucide="send"></i><span>发送</span></button></div>
+        </form>
+        <p class="composer-footer">AI 的回答可能不准确，请核对重要信息。</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -2,6 +2,7 @@ package com.AI.domain.agent.model.valobj;
 
 import lombok.Data;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -70,6 +71,7 @@ public class AiAgentConfigTableVO {
 
             private String model;
             private List<ToolMcp> toolMcpList;
+            private List<ToolSkills> toolSkillsList;
 
             @Data
             public static class ToolMcp {
@@ -78,13 +80,22 @@ public class AiAgentConfigTableVO {
 
                 private StdioServerParameters stdio;
 
+                private LocalParameters local;
+
                 @Data
                 public static class SSEServerParameters {
                     private String name;
                     private String baseUri;
                     private String sseEndpoint;
+                    // SSE 配置以毫秒为单位，和 Stdio 的秒数配置独立。
                     private Integer requestTimeout = 3000;
 
+                    public Duration requestTimeoutDuration() {
+                        if (requestTimeout == null || requestTimeout <= 0) {
+                            throw new IllegalArgumentException("SSE request-timeout must be positive (ms)");
+                        }
+                        return Duration.ofMillis(requestTimeout);
+                    }
                 }
 
                 @Data
@@ -102,6 +113,25 @@ public class AiAgentConfigTableVO {
                     }
                 }
 
+                @Data
+                public static class LocalParameters {
+                    private String name;
+                    private Integer requestTimeout = 3000;
+
+                }
+
+            }
+
+            @Data
+            public static class ToolSkills {
+                /**
+                 * 类型；directory（用户配置的，映射进来的）、resource（放到工程下的）
+                 */
+                private String type = "directory";
+                /**
+                 * 路径；
+                 */
+                private String path;
             }
         }
 
@@ -130,6 +160,9 @@ public class AiAgentConfigTableVO {
         @Data
         public static class Runner {
             private String agentName;
+            /** 可选：只向调用方返回指定子 Agent 的文本；不配置时保持原有行为。 */
+            private String responseAgentName;
+            private List<String> pluginNameList;
         }
     }
 }

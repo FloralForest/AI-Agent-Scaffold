@@ -35,6 +35,9 @@ public class AiAgentRegisterVO {
      */
     private String agentDesc;
 
+    /** 最终答复 Agent 名称，不是工作区 agentId；用于隔离工作流内部输出。 */
+    private String responseAgentName;
+
     /**
      * 智能体执行对象
      */

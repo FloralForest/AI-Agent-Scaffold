@@ -1,15 +1,24 @@
 package com.AI;
 
+import com.AI.domain.agent.service.armory.matter.mcp.server.MyTestMcpService;
+import org.springframework.ai.tool.ToolCallbackProvider;
+import org.springframework.ai.tool.method.MethodToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
 @Configurable
 public class Application {
 
     public static void main(String[] args){
-        SpringApplication.run(Application.class);
+        // 保留启动参数，否则 --spring.profiles.active、--server.port 等配置不会生效。
+        SpringApplication.run(Application.class, args);
     }
 
+    @Bean("myToolCallbackProvider")
+    public ToolCallbackProvider testTools(MyTestMcpService testService) {
+        return MethodToolCallbackProvider.builder().toolObjects(testService).build();
+    }
 }

@@ -36,3 +36,13 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Local Credentials And Runtime Logs ###
+.env
+.env.*
+!.env.example
+.idea/workspace.xml
+.idea/ApifoxUploaderProjectSetting.xml
+.idea/.cache/
+/data/
+**/data/log/

@@ -11,7 +11,7 @@ ai:
           module:
             ai-api:
               base-url: https://api.edgefn.net  #配置你的AI地址
-              api-key: ${AI_API_KEY} #配置你的AI Kay
+              api-key: ${AI_API_KEY} # 仅从运行环境读取，不在文件中保存真实密钥。
               completions-path: v1/chat/completions
               embeddings-path: v1/embeddings
             chat-model:
@@ -20,12 +20,12 @@ ai:
                 - sse:
                     name: baidu-search
                     base-uri: https://appbuilder.baidu.com/v2/ai_search/mcp/
-                    sse-endpoint: sse?api_key=bce-v3/ALTAK-...... #配置你的百度千帆AI API Key
+                    sse-endpoint: "sse?api_key=${BAIDU_SEARCH_API_KEY}" # 保留原百度搜索服务。
                     request-timeout: 5000
                 - sse:
                     name: baidu-map
                     base-uri: https://mcp.map.baidu.com/
-                    sse-endpoint: sse?ak=${BAIDU_MAP_AK} #配置你的百度MCP AK
+                    sse-endpoint: "sse?ak=${BAIDU_MAP_AK}" # 地图 AK 单独配置。
                     request-timeout: 5000
             agents:
               - name: CodeWriterAgent

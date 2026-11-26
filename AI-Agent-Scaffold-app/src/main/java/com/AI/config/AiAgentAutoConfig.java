@@ -2,7 +2,6 @@ package com.AI.config;
 
 import com.AI.domain.agent.model.valobj.properties.AiAgentAutoConfigProperties;
 import com.AI.domain.agent.service.IArmoryService;
-import com.alibaba.fastjson.JSON;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
@@ -30,7 +29,8 @@ public class AiAgentAutoConfig implements ApplicationListener<ApplicationReadyEv
     @Override
     public void onApplicationEvent(@NotNull ApplicationReadyEvent event) {
         try {
-            log.info("Ai Agent 智能体装配 {}", JSON.toJSONString(aiAgentAutoConfigProperties.getTables().values()));
+            // 配置包含模型和 MCP 密钥，启动日志只记录数量，不序列化完整配置。
+            log.info("Ai Agent 开始装配，智能体数量：{}", aiAgentAutoConfigProperties.getTables().size());
 
             // 装配操作
             armoryService.acceptArmoryAgents(new ArrayList<>(aiAgentAutoConfigProperties.getTables().values()));

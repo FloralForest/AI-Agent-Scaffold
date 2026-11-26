@@ -1,4 +1,6 @@
 server:
+  # 演示页面没有正式鉴权，仅允许本机访问。
+  address: 127.0.0.1
   port: 8091
 
 # 线程池配置
@@ -16,8 +18,15 @@ thread:
 spring:
   config:
     import:
-      - classpath:agent/test-agent.yml # 导入项是路径字符串，classpath: 后不能加空格。
+      #- classpath:agent/test-agent.yml # 导入项是路径字符串，classpath: 后不能加空格。
+      # 普通聊天使用 100003，流程图使用 100004；两份配置采用不同 table/app-name。
       - classpath:agent/only-one-agent.yml
+      - classpath:agent/agent-draw-io.yml # 替换旧绘图配置，不能同时导入同编号的两份配置。
+      #- classpath:agent/parallel-research-app.yml
+  web:
+    resources:
+      # 仍使用 dev 配置；由后端提供已有页面，不再单独维护 local 配置。
+      static-locations: ${AI_WEB_ROOT:file:./docs/dev-ops/nginx/html/}
   datasource:
     username: root
     password: ${DB_PASSWORD}

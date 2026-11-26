@@ -6,12 +6,12 @@ ai:
           app-name: testAgent03
           agent:
             agent-id: 100003
-            agent-name: 单一智能体
-            agent-desc: 单一智能体
+            agent-name: 聊天智能体
+            agent-desc: 聊天智能体
           module:
             ai-api:
               base-url: https://api.edgefn.net  #配置你的AI地址
-              api-key: ${AI_API_KEY} #配置你的AI Kay
+              api-key: ${AI_API_KEY} # 仅从运行环境读取，不在文件中保存真实密钥。
               completions-path: v1/chat/completions
               embeddings-path: v1/embeddings
             chat-model:
@@ -20,12 +20,20 @@ ai:
                 - sse:
                     name: baidu-search
                     base-uri: https://appbuilder.baidu.com/v2/ai_search/mcp/
-                    sse-endpoint: sse?api_key=bce-v3/ALTAK-...... #配置你的百度千帆AI API Key
-                    request-timeout: 5000
+                    sse-endpoint: "sse?api_key=${BAIDU_SEARCH_API_KEY}" # 保留原百度搜索服务。
+                    request-timeout: 5000 # 毫秒
+              tool-skills-list:
+                - type: resources
+                  path: agent/skills
             agents:
               - name: onlyAgent
-                description: 学习项目计划
+                description: 可执行百度搜索
                 instruction: |
-                  百度搜索，学习计划，总结搜索到了什么。
+                  你是通用聊天助手。普通问答、代码解释、写作和总结直接回答。
+                  仅在用户明确要求搜索，或回答确实依赖最新信息、外部来源时使用百度搜索。
+                  如果搜索失败或超时，本轮不要重复搜索。告诉用户未能核实；可以回答已知部分，但不要编造实时信息。
             runner:
               agent-name: onlyAgent
+              plugin-name-list:
+                - myTestPlugin
+                - myLogPlugin

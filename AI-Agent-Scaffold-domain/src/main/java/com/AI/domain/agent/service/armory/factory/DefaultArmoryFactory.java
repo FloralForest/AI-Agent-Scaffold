@@ -15,9 +15,11 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.openai.api.OpenAiApi;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 
 /**
@@ -28,9 +30,16 @@ public class DefaultArmoryFactory {
     @Resource
     private RootNode rootNode;
 
+    @Resource
+    private ApplicationContext applicationContext;
+
     /** 返回装配策略树的根处理器；具体节点由各节点的 get() 方法继续选择。 */
     public StrategyHandler<ArmoryCommandEntity, DynamicContext, AiAgentRegisterVO> armoryStrategyHandler() {
         return rootNode;
+    }
+
+    public AiAgentRegisterVO getAiAgentRegisterVO(String agentId) {
+        return applicationContext.getBean(agentId, AiAgentRegisterVO.class);
     }
 
     /**
@@ -57,13 +66,20 @@ public class DefaultArmoryFactory {
          */
         //private SequentialAgent sequentialAgent;
 
+        /**
+         * 原子安全的递进步骤
+         */
+        private AtomicInteger currentStepIndex = new AtomicInteger(0);
+
+        /**
+         * 当前的智能体
+         */
+        private AiAgentConfigTableVO.Module.AgentWorkflow currentAgentWorkflow;
 
         /**
          * 智能体配置组
          */
         private Map<String, BaseAgent> agentGroup = new HashMap<>();
-
-        private List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = new ArrayList<>();
 
         private Map<String, Object> dataObjects = new HashMap<>();
 
@@ -91,6 +107,14 @@ public class DefaultArmoryFactory {
             }
 
             return agents;
+        }
+
+        public void addCurrentStepIndex() {
+            currentStepIndex.incrementAndGet();
+        }
+
+        public int getCurrentStepIndex() {
+            return currentStepIndex.get();
         }
 
     }

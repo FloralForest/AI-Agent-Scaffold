@@ -57,6 +57,15 @@
             <groupId>com.AI</groupId>
             <artifactId>AI-Agent-Scaffold-types</artifactId>
         </dependency>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-core</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springaicommunity</groupId>
+            <artifactId>spring-ai-agent-utils</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

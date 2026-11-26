@@ -6,6 +6,9 @@ import com.AI.domain.agent.model.valobj.AiAgentConfigTableVO;
 import com.AI.domain.agent.model.valobj.AiAgentRegisterVO;
 import com.AI.domain.agent.service.armory.AbstractArmorySupport;
 import com.AI.domain.agent.service.armory.factory.DefaultArmoryFactory;
+import com.AI.domain.agent.service.armory.matter.mcp.client.ToolMcpCreateService;
+import com.AI.domain.agent.service.armory.matter.mcp.client.factory.DefaultMcpClientFactory;
+import com.AI.domain.agent.service.armory.matter.skills.ToolSkillsCreateService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
@@ -17,10 +20,10 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -39,31 +42,52 @@ public class ChatModelNode extends AbstractArmorySupport {
     @Resource
     private AgentNode agentNode;
 
+    @Resource
+    private DefaultMcpClientFactory defaultMcpClientFactory;
+
+    @Resource
+    private ToolSkillsCreateService toolSkillsCreateService;
+
     @Override
     protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {
         log.info("Ai Agent 装配操作 - ChatModelNode");
 
-        // 依赖前序 AiApiNode 已将模型服务地址、密钥和接口路径组装为 OpenAiApi。
+        // 获取上下文对象
         OpenAiApi openAiApi = dynamicContext.getOpenAiApi();
 
-        // 配置对象中的 ChatModel 只保存模型名称、工具配置，不是实际执行对话的模型实例。
+        // 获取配置对象
         AiAgentConfigTableVO aiAgentConfigTableVO = requestParameter.getAiAgentConfigTableVO();
         AiAgentConfigTableVO.Module.ChatModel chatModelConfig = aiAgentConfigTableVO.getModule().getChatModel();
 
         // 按配置逐个建立 MCP 会话；不使用工具时需提供空列表，当前代码没有对 null 兜底。
-        List<McpSyncClient> mcpSyncClients = new ArrayList<>();
         List<AiAgentConfigTableVO.Module.ChatModel.ToolMcp> toolMcpList = chatModelConfig.getToolMcpList();
-        for (AiAgentConfigTableVO.Module.ChatModel.ToolMcp toolMcp : toolMcpList) {
-            mcpSyncClients.add(createMcpSyncClient(toolMcp));
+
+        List<AiAgentConfigTableVO.Module.ChatModel.ToolSkills> toolSkillsList = chatModelConfig.getToolSkillsList();
+
+        // 构建mcp服务（工厂）
+        List<ToolCallback> toolCallbackList = new ArrayList<>();
+        if (null != toolMcpList && !toolMcpList.isEmpty()) {
+            for (AiAgentConfigTableVO.Module.ChatModel.ToolMcp toolMcp : toolMcpList) {
+                ToolMcpCreateService toolMcpCreateService = defaultMcpClientFactory.getToolMcpCreateService(toolMcp);
+                ToolCallback[] toolCallbacks = toolMcpCreateService.buildToolCallback(toolMcp);
+                toolCallbackList.addAll(List.of(toolCallbacks));
+            }
         }
 
-        // 将外部工具包装成 Spring AI 回调；getToolCallbacks() 会向 MCP 服务查询可用工具。
-        // 工具实际执行由后续模型调用触发，此处只完成模型和工具的装配。
+        // 构建skills服务
+        if (null != toolSkillsList && !toolSkillsList.isEmpty()) {
+            for (AiAgentConfigTableVO.Module.ChatModel.ToolSkills toolSkills : toolSkillsList) {
+                ToolCallback[] toolCallbacks = toolSkillsCreateService.buildToolCallback(toolSkills);
+                toolCallbackList.addAll(List.of(toolCallbacks));
+            }
+        }
+
+        // 构建对话模型
         ChatModel chatModel = OpenAiChatModel.builder()
                 .openAiApi(openAiApi)
                 .defaultOptions(OpenAiChatOptions.builder()
                         .model(chatModelConfig.getModel())
-                        .toolCallbacks(SyncMcpToolCallbackProvider.builder().mcpClients(mcpSyncClients).build().getToolCallbacks())
+                        .toolCallbacks(toolCallbackList)
                         .build())
                 .build();
 
@@ -117,7 +141,7 @@ public class ChatModelNode extends AbstractArmorySupport {
                     .build();
 
             // 当前 SSE 请求超时按“分钟”解释，不是毫秒；与下方 Stdio 的“秒”不同。
-            McpSyncClient mcpSyncClient = McpClient.sync(sseClientTransport).requestTimeout(Duration.ofMinutes(sseConfig.getRequestTimeout())).build();
+            McpSyncClient mcpSyncClient = McpClient.sync(sseClientTransport).requestTimeout(sseConfig.requestTimeoutDuration()).build();
             // initialize() 会真正连接服务并交换协议版本、服务信息和能力，不只是创建对象。
             var init_sse = mcpSyncClient.initialize();
 
